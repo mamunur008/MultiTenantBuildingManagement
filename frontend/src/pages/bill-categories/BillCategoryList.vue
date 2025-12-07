@@ -5,7 +5,7 @@
       <router-link to="/bill-categories/create" class="px-4 py-2 bg-blue-600 text-white rounded"> + New Category </router-link>
     </div>
 
-    <table class="w-full border">
+    <table class="w-full border dark:text-gray-200">
       <thead class="bg-gray-100">
         <tr>
           <th class="border p-2 text-left">Name</th>

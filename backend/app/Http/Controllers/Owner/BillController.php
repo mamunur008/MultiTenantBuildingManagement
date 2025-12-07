@@ -30,6 +30,7 @@ class BillController extends Controller
 
     public function show(Bill $bill)
     {
+        $bill->load('owner');
         return $bill;
     }
 
@@ -41,6 +42,7 @@ class BillController extends Controller
             $bill->paid_at = now();
             $bill->save();
             SendBillPaidJob::dispatch($bill->id);
+            SendBillCreatedJob::dispatch($bill->id);
         }
         return $bill;
     }

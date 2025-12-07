@@ -4,14 +4,13 @@
     <button v-if="false" @click="layout.toggleMobileSidebar" class="md:hidden p-2 text-gray-700 dark:text-gray-200" aria-label="Toggle mobile menu">
       <Bars3Icon class="h-5 w-5" />
     </button>
-
+    <button @click="toggleDark()" class="px-3 py-2 rounded bg-gray-200 dark:bg-gray-600" :aria-label="darkMode ? 'Switch to light mode' : 'Switch to dark mode'">
+      <SunIcon v-if="!darkMode" class="h-5 w-5" />
+      <MoonIcon v-else class="h-5 w-5" />
+    </button>
     <!-- Right -->
     <div class="flex items-center gap-4 justify-end">
       <!-- Dark Mode -->
-      <button @click="toggleDark()" class="px-3 py-2 rounded bg-gray-200 dark:bg-gray-600" :aria-label="darkMode ? 'Switch to light mode' : 'Switch to dark mode'">
-        <SunIcon v-if="!darkMode" class="h-5 w-5" />
-        <MoonIcon v-else class="h-5 w-5" />
-      </button>
 
       <!-- Language -->
       <select v-model="selectedLanguage" class="border rounded px-2 py-1 bg-white dark:bg-gray-700 dark:text-gray-200" aria-label="Select language">

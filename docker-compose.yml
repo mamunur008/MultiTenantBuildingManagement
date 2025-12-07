@@ -1,63 +1,92 @@
-version: "3.9"
+version: "3"
 
 services:
-
-  backend:
-    container_name: bms-backend
+  # PHP Service
+  php:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: php/Dockerfile
+    container_name: app
+    restart: unless-stopped
+    environment:
+      SERVICE_NAME: app
+      SERVICE_TAGS: dev
+    working_dir: /var/www/html
     volumes:
-      - ./backend:/var/www
-    env_file:
-      - ./backend/.env
-    ports:
-      - "8000:8000"
-    depends_on:
-      - db
-    command: >
-      sh -c "composer install &&
-             php artisan key:generate &&
-             php artisan migrate --seed &&
-             php artisan serve --host=0.0.0.0 --port=8000"
+      - ./backend:/var/www/html
+      - ./php/local.ini:/usr/local/etc/php/conf.d/local.ini
+    networks:
+      - app-network
 
+  # Nginx Service
+  webserver:
+    image: nginx:stable
+    container_name: webserver
+    restart: unless-stopped
+    volumes:
+      - ./backend:/var/www/html
+      - ./nginx/conf.d/:/etc/nginx/conf.d/
+    working_dir: /var/www/html
+    ports:
+      - "8000:80"
+      - "443:443"
+    networks:
+      - app-network
+
+  # MySql Database
+  mysql:
+    image: mysql:latest
+    container_name: mysql
+    restart: unless-stopped
+    ports:
+      - "4306:3306"
+    # env_file: ./src/.env
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: laravel
+      MYSQL_USER: laravel
+      MYSQL_PASSWORD: laravel
+    volumes:
+      - db-data:/var/lib/mysql/
+    networks:
+      - app-network
+
+  # PhpMyAdmin
+  phpmyadmin:
+    depends_on:
+      - mysql
+    image: phpmyadmin:latest
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    # env_file: ./backend/.env
+    environment:
+      PMA_HOST: mysql # The MySQL service name from docker-compose
+      PMA_PORT: 3306
+      PMA_USER: root # Root user or any user you created
+      PMA_PASSWORD: root # Root password
+    volumes:
+      - db-data:/var/lib/mysql/
+    networks:
+      - app-network
+
+  # Vue 3 frontend
   frontend:
-    container_name: bms-frontend
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+    image: node:20
+    container_name: vue_frontend
+    working_dir: /app
     volumes:
       - ./frontend:/app
+      - /app/node_modules
+    command: sh -c "npm install && npm run serve -- --host 0.0.0.0"
     ports:
-      - "8081:8081"
-    command: >
-      sh -c "npm install &&
-             npm run dev"
+        - "5173:5173"
+    networks:
+        - app-network
 
-  db:
-    container_name: bms-db
-    image: mysql:8.0
-    restart: always
-    environment:
-      MYSQL_ROOT_PASSWORD: secret
-      MYSQL_DATABASE: bms
-      MYSQL_USER: bms
-      MYSQL_PASSWORD: bms
-    ports:
-      - "3306:3306"
-    volumes:
-      - db_data:/var/lib/mysql
-  redis:
-    image: redis:6-alpine
-    ports:
-    - "6379:6379"
-
-  adminer:
-    container_name: bms-adminer
-    image: adminer
-    restart: always
-    ports:
-      - "8080:8080"
+networks:
+  app-network:
 
 volumes:
-  db_data:
+  db-data:
+    driver: local

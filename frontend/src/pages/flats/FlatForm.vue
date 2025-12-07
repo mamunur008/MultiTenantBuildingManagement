@@ -87,7 +87,7 @@ const buildings = ref([]);
 
 // Load owners
 async function getOwners() {
-  const res = await api.get("/users?role=owner");
+  const res = await api.get("/all-users?role=owner");
   owners.value = res.data.map((o) => ({ value: Number(o.id), label: o.name }));
 }
 

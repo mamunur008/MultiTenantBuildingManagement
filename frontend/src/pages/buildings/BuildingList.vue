@@ -1,11 +1,11 @@
 <template>
   <div class="p-6">
     <div class="flex justify-between mb-4">
-      <h1 class="text-2xl font-bold">Buildings</h1>
+      <h1 class="text-2xl font-bold dark:text-gray-200">Buildings</h1>
       <router-link to="/buildings/create" class="px-4 py-2 bg-blue-600 text-white rounded"> + Add Building </router-link>
     </div>
 
-    <table class="w-full border border-gray-300 rounded-lg">
+    <table class="w-full border border-gray-300 rounded-lg dark:text-gray-200">
       <thead class="bg-gray-100">
         <tr>
           <th class="p-2 border">ID</th>

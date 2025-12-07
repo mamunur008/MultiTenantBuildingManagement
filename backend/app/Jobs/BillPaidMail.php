@@ -3,6 +3,9 @@ namespace App\Mail;
 
 use Illuminate\Mail\Mailable;
 use App\Models\Bill;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
 
 class BillPaidMail extends Mailable
 {

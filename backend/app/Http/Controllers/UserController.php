@@ -16,7 +16,7 @@ class UserController extends Controller
     {
         return User::select('id', 'email', 'name', 'role')
             ->when((request()->has('role') && !empty(request()->role)), function ($query) use ($request) {
-                $query->where('role', $request->role);
+                $query->whereIn('role', explode(',', $request->role));
             })->get();
     }
 

@@ -27,6 +27,8 @@ Route::middleware(['auth:api', 'role:admin|owner'])->group(function () {
     // Admin
     Route::apiResource('users', UserController::class);
     Route::get('all-users', [UserController::class, 'getAllUserForDropdown']);
+    Route::get('all-flats', [FlatController::class, 'flatForDropdown']);
+    // 
 
     // Tenants
     Route::apiResource('tenants', TenantController::class);

@@ -12,10 +12,36 @@ class FlatController extends Controller
     {
         $this->authorizeResource(Flat::class, 'flat');
     }
-
-    public function index()
+    public function flatForDropdown(Request $request)
     {
-        return Flat::with('owner')->get();
+        return Flat::when((request()->has('user_id') && !empty(request()->user_id)), function ($query) use ($request) {
+            $query->where('user_id', $request->user_id);
+        })
+            ->when((request()->has('owner_id') && !empty(request()->owner_id)), function ($query) use ($request) {
+                $query->where('owner_id', $request->owner_id);
+            })
+            ->when((request()->has('tenant_id') && !empty(request()->tenant_id)), function ($query) use ($request) {
+                $query->where('tenant_id', $request->tenant_id);
+            })
+            ->when((request()->has('floor') && !empty(request()->floor)), function ($query) use ($request) {
+                $query->where('floor', $request->floor);
+            })
+            ->when((request()->has('number') && !empty(request()->number)), function ($query) use ($request) {
+                $query->where('number', $request->number);
+            })
+
+            ->get();
+    }
+    public function index(Request $request)
+    {
+        return Flat::with('owner')
+            ->when((request()->has('user_id') && !empty(request()->user_id)), function ($query) use ($request) {
+                $query->where('user_id', $request->user_id);
+            })
+            ->when((request()->has('owner_id') && !empty(request()->owner_id)), function ($query) use ($request) {
+                $query->where('owner_id', $request->owner_id);
+            })
+            ->get();
     }
 
     public function store(Request $request)
