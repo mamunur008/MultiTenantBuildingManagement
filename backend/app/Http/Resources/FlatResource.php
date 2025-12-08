@@ -12,12 +12,19 @@ class FlatResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'title' => $this->title,
-            'description' => $this->description,
+            'owner_id' => $this->owner_id,
+            'floor' => $this->floor,
             'price' => $this->price,
+            'building_id' => $this->building_id,
+            'number' => $this->number,
+            'tenant_id' => $this->tenant_id,
+            // Prevent N+1 (works only if eager-loaded)
             'owner' => new UserResource($this->whenLoaded('owner')),
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+
+            'created_at' => $this->created_at?->toDateTimeString(),
+            'updated_at' => $this->updated_at?->toDateTimeString(),
         ];
     }
 }
+
+

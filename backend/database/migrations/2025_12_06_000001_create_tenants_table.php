@@ -13,11 +13,11 @@ return new class extends Migration {
             $table->unsignedBigInteger('user_id'); // User ID
             $table->unsignedBigInteger('flat_id')->nullable();
             $table->string('name');
-            $table->string('email')->unique();
-            $table->string('phone')->nullable();
+            $table->string('email'); //->unique();
+            $table->string('phone'); //->nullable();
             $table->timestamps();
 
-            $table->foreign('owner_id')->references('id')->on('users')->onDelete('cascade');
+            //  $table->foreign('owner_id')->references('id')->on('users')->onDelete('cascade');
             $table->index('owner_id');
         });
     }
